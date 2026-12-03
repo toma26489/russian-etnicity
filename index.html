@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ГеноФонд РФ — Интерактивная генетическая карта регионов России</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <div class="brand-icon-inner">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M4 5c4 0 6 7 8 7s4-7 8-7" stroke-linecap="round"/>
+              <path d="M4 19c4 0 6-7 8-7s4 7 8 7" stroke-linecap="round"/>
+              <line x1="6" y1="6.5" x2="6" y2="17.5" stroke-dasharray="2 2"/>
+              <line x1="18" y1="6.5" x2="18" y2="17.5" stroke-dasharray="2 2"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1 id="ui-title">ГеноФонд РФ</h1>
+            <span class="badge-pill" id="ui-badge">85 РЕГИОНОВ • Y-ДНК & АУТОСОМЫ</span>
+          </div>
+          <p id="ui-subtitle">Этногенетическая структура и история популяций субъектов Российской Федерации</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="search-box">
+          <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input type="text" id="search-input" placeholder="Поиск: Мурманск, Саамы, R1a, N1c..." />
+          <button class="clear-search" id="clear-search">✕</button>
+        </div>
+
+        <button class="btn" id="btn-compare">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2">
+            <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+          <span id="ui-compare-btn">Сравнение</span>
+        </button>
+
+        <button class="btn btn-sources" id="btn-sources">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+          <span id="ui-sources-btn">Источники</span>
+        </button>
+
+        <div class="lang-switcher" role="group" aria-label="Language">
+          <button class="lang-btn active" data-lang="ru">RU</button>
+          <button class="lang-btn" data-lang="fr">FR</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main>
+    <!-- LEFT: MAP & LAYERS -->
+    <section class="map-section">
+      <div class="toolbar">
+        <div class="layer-group" id="layer-buttons">
+          <button class="layer-btn active" data-layer="dominant">Этногенез (Доминанта)</button>
+          <button class="layer-btn" data-layer="r1a">Y-ДНК R1a %</button>
+          <button class="layer-btn" data-layer="n1c">Y-ДНК N1a/N1c %</button>
+          <button class="layer-btn" data-layer="caucasus">Кавказ (J1/J2/G2a) %</button>
+          <button class="layer-btn" data-layer="siberian">Сибирь/Монг. (C2/Q) %</button>
+        </div>
+
+        <div class="preset-group">
+          <span class="preset-label" id="ui-presets-lbl">Примеры:</span>
+          <button class="preset-btn" data-jump="murmansk" id="preset-0">Мурманск (Саамы)</button>
+          <button class="preset-btn" data-jump="tatarstan" id="preset-1">Татарстан</button>
+          <button class="preset-btn" data-jump="dagestan" id="preset-2">Дагестан</button>
+          <button class="preset-btn" data-jump="sakha" id="preset-3">Якутия</button>
+        </div>
+      </div>
+
+      <div class="map-viewport" id="map-viewport">
+        <!-- 100% EMBEDDED VECTOR SVG MAP OF ALL 85 FEDERAL SUBJECTS OF RUSSIA -->
+        <svg id="russia-svg" viewBox="0 0 1060 560" preserveAspectRatio="xMidYMid meet">
+          <g id="map-camera">
+            <g id="regions-layer"></g>
+            <g id="labels-layer"></g>
+          </g>
+        </svg>
+
+        <div class="zoom-controls">
+          <button class="zoom-btn" id="zoom-in" title="Zoom In">+</button>
+          <button class="zoom-btn" id="zoom-out" title="Zoom Out">−</button>
+          <button class="zoom-btn" id="zoom-reset" title="Reset View">⌂</button>
+        </div>
+
+        <div class="map-legend">
+          <div class="legend-title" id="legend-title">Доминирующий этногенетический пласт</div>
+          <div class="legend-grid" id="legend-grid"></div>
+        </div>
+      </div>
+
+      <div class="sources-strip">
+        <div class="source-tags">
+          <strong style="color:#e2e8f0" id="ui-db-label">База данных:</strong>
+          <span class="source-tag">Eupedia (Maciamo Hay)</span>
+          <span class="source-tag">Балановский О.П. / РАН (AJHG)</span>
+          <span class="source-tag">YFull & FTDNA</span>
+          <span class="source-tag">Wikipedia & Росстат</span>
+          <span class="source-tag">Reddit r/illustrativeDNA</span>
+        </div>
+        <button class="link-btn" id="btn-sources-link">Подробнее об источниках →</button>
+      </div>
+    </section>
+
+    <!-- RIGHT: REGION DETAIL INSPECTOR -->
+    <aside class="inspector">
+      <div style="display:flex; flex-direction:column; gap:13px;">
+        <div class="reg-header">
+          <div class="reg-meta">
+            <span class="reg-district" id="reg-district">Северо-Западный ФО</span>
+            <span class="reg-iso" id="reg-iso">RU-MUR</span>
+          </div>
+          <h2 class="reg-title" id="reg-title">Мурманская область</h2>
+          <p class="reg-subethnic" id="reg-subethnic">Кольские саамы, русские поморы, карелы, коми-ижемцы</p>
+        </div>
+
+        <!-- Indigenous Highlight Card -->
+        <div class="indigenous-card" id="indigenous-card">
+          <div class="dna-badge">DNA</div>
+          <div>
+            <div class="indigenous-title" id="ind-title"></div>
+            <div class="indigenous-desc" id="ind-desc"></div>
+          </div>
+        </div>
+
+        <!-- Ethnogenetic Composition (%) -->
+        <div>
+          <div class="section-hdr">
+            <h3 id="ui-anc-heading">Этногенетический состав региона (%)</h3>
+            <span>Σ = 100%</span>
+          </div>
+          <div class="stacked-bar" id="stacked-bar"></div>
+          <div class="ancestry-rows" id="ancestry-rows"></div>
+        </div>
+
+        <!-- Y-DNA Haplogroups (%) -->
+        <div style="border-top:1px solid var(--border); padding-top:11px;">
+          <div class="section-hdr">
+            <h3 id="ui-ydna-heading">Отцовские линии Y-ДНК (Гаплогруппы, %)</h3>
+            <span>Y-Chr</span>
+          </div>
+          <div class="ydna-grid" id="ydna-grid"></div>
+        </div>
+
+        <!-- Historical Narrative -->
+        <div style="border-top:1px solid var(--border); padding-top:11px;">
+          <div class="section-hdr">
+            <h3 id="ui-hist-heading">Историко-генетическая справка</h3>
+          </div>
+          <div class="history-box" id="reg-history"></div>
+        </div>
+      </div>
+
+      <div class="selector-footer">
+        <label for="region-select" id="ui-select-lbl">Выбрать субъект:</label>
+        <select id="region-select"></select>
+      </div>
+    </aside>
+  </main>
+
+  <!-- HOVER TOOLTIP -->
+  <div id="tooltip"></div>
+
+  <!-- MODAL: COMPARE REGIONS -->
+  <div class="modal-backdrop" id="compare-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="ui-cmp-title">Сравнительный генетический анализ регионов</h2>
+        <button class="close-btn" id="close-compare">✕</button>
+      </div>
+      <div class="cmp-selectors">
+        <div>
+          <label id="ui-cmp-a" style="display:block;font-size:0.72rem;color:var(--text-muted);margin-bottom:4px;">Регион А</label>
+          <select id="cmp-select-a"></select>
+        </div>
+        <div>
+          <label id="ui-cmp-b" style="display:block;font-size:0.72rem;color:var(--text-muted);margin-bottom:4px;">Регион Б</label>
+          <select id="cmp-select-b"></select>
+        </div>
+      </div>
+      <div id="cmp-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: SCIENTIFIC SOURCES -->
+  <div class="modal-backdrop" id="sources-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="ui-src-title">Научные источники, базы данных и методология</h2>
+        <button class="close-btn" id="close-sources">✕</button>
+      </div>
+      <div id="src-body"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
